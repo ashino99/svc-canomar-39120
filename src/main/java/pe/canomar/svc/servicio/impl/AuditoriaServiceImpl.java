@@ -23,7 +23,7 @@ public class AuditoriaServiceImpl implements AuditoriaService {
     @Override
     public void registrar(Integer idUsuario, String operacion, String detalle) {
         dao.registrar(idUsuario, operacion, detalle);
-        log.info("[{}] usuario={} {}", operacion, idUsuario, detalle);
+        log.debug("[{}] usuario={} {}", operacion, idUsuario, detalle);
     }
 
     @Override
@@ -31,6 +31,7 @@ public class AuditoriaServiceImpl implements AuditoriaService {
         if (desde.isAfter(hasta)) {
             throw new pe.canomar.svc.comun.NegocioException("La fecha inicial no puede ser mayor que la final");
         }
+        log.info("RF50 consultarBitacora: del {} al {}{}", desde, hasta, operacion != null ? " · operación " + operacion : "");
         return dao.buscar(idUsuario, operacion, desde, hasta);
     }
 

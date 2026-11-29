@@ -1,6 +1,8 @@
 package pe.canomar.svc.servicio.impl;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.canomar.svc.comun.Calculos;
@@ -18,6 +20,8 @@ import java.util.List;
 
 @Service
 public class ClienteServiceImpl implements ClienteService {
+
+    private static final Logger log = LoggerFactory.getLogger(ClienteServiceImpl.class);
 
     private final ClienteDao dao;
     private final CreditoService credito;
@@ -50,6 +54,8 @@ public class ClienteServiceImpl implements ClienteService {
         Cliente c = validar(null, nombre, ruc, telefono, limite, plazoDias, "ACTIVO");
         int id = dao.insertar(c);
         auditoria.registrar(idActor, "REGISTRAR_CLIENTE", c.nombreComercial() + " · límite S/ " + c.limiteCredito());
+        log.info("RF08 registrarCliente: {} registrado con id {}, límite S/ {} y plazo de {} días", c.nombreComercial(), id,
+                c.limiteCredito(), c.plazoDias());
         return id;
     }
 
@@ -61,11 +67,15 @@ public class ClienteServiceImpl implements ClienteService {
         dao.actualizar(c);
         if (anterior.limiteCredito().compareTo(c.limiteCredito()) != 0) {
             auditoria.registrar(idActor, "CAMBIO_LIMITE", c.nombreComercial() + ": S/ " + anterior.limiteCredito() + " → S/ " + c.limiteCredito());
+            log.info("RF09 cambiarLimiteCredito: {} de S/ {} a S/ {}", c.nombreComercial(), anterior.limiteCredito(), c.limiteCredito());
         } else {
             auditoria.registrar(idActor, "EDITAR_CLIENTE", c.nombreComercial());
+            log.info("RF09 editarCliente: datos de {} actualizados", c.nombreComercial());
         }
         SaldoCliente s = credito.saldo(idCliente);
         if (Dinero.mayor(s.saldo(), c.limiteCredito())) {
+            log.warn("RF09 validarLimiteCredito: el saldo de {} (S/ {}) supera su nuevo límite S/ {}", c.nombreComercial(), s.saldo(),
+                    c.limiteCredito());
             return "El saldo actual (S/ " + s.saldo() + ") supera el nuevo límite: no podrá comprar al crédito hasta abonar";
         }
         return null;
