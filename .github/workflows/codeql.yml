@@ -1,0 +1,29 @@
+# Pruebas de seguridad estáticas (SAST) con CodeQL de GitHub.
+# Revisa el código Java buscando vulnerabilidades (inyección SQL, XSS, rutas, criptografía débil, etc.).
+# Los resultados se ven en la pestaña "Security and quality" › "Code scanning" del repositorio.
+name: Seguridad (CodeQL)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java-kotlin"
