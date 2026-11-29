@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.Calculos;
 import pe.canomar.svc.comun.Calculos.Consumo;
 import pe.canomar.svc.comun.Calculos.ResultadoFifo;
@@ -77,7 +78,7 @@ public class SaldoServiceImpl implements SaldoService {
         BigDecimal k = Validar.montoPositivo(kilos, "Ingrese los kilos");
         BigDecimal valor = salida(p, k, "AUTOCONSUMO", "Consumo de la casa", idActor);
         auditoria.registrar(idActor, "AUTOCONSUMO", p.nombre() + " · " + k + " kg · S/ " + valor);
-        log.info("RF22 registrarAutoconsumo: {} kg de {} para la casa, valorizado en S/ {}", k, p.nombre(), valor);
+        log.info("RF22 registrarAutoconsumo: {} kg de {} para la casa, valorizado en S/ {}", k, Registro.texto(p.nombre()), valor);
         return valor;
     }
 
@@ -102,7 +103,7 @@ public class SaldoServiceImpl implements SaldoService {
             valor = entrada(p, k, tipo, motivo, idActor);
         }
         auditoria.registrar(idActor, "AJUSTE_SALDO", p.nombre() + " · " + k + " kg · " + tipo + " · " + motivo);
-        log.info("RF30 registrarAjuste: {} {} kg de {} por {} · valor S/ {}", tipo, k, p.nombre(), motivo, valor);
+        log.info("RF30 registrarAjuste: {} {} kg de {} por {} · valor S/ {}", Registro.texto(tipo), k, Registro.texto(p.nombre()), Registro.texto(motivo), valor);
         return valor;
     }
 
@@ -133,7 +134,7 @@ public class SaldoServiceImpl implements SaldoService {
             BigDecimal pct = Calculos.porcentajeDiferencia(Dinero.r2(e.getValue()), esperado);
             if (pct.compareTo(cfg.toleranciaConsumo()) > 0 && !StringUtils.isBlank(motivos.get(e.getKey()))) {
                 log.warn("RF27 detectarDiferenciaSaldo: producto {} con {}% de diferencia entre lo esperado y lo pesado ({})", e.getKey(), pct,
-                        motivos.get(e.getKey()));
+                        Registro.texto(motivos.get(e.getKey())));
             }
             if (pct.compareTo(cfg.toleranciaConsumo()) > 0 && StringUtils.isBlank(motivos.get(e.getKey()))) {
                 faltaMotivo.add(producto(e.getKey()).nombre() + ": diferencia de " + pct + "%");
@@ -169,7 +170,7 @@ public class SaldoServiceImpl implements SaldoService {
     private BigDecimal salida(Producto p, BigDecimal kilos, String tipo, String motivo, int idActor) {
         BigDecimal disponible = loteDao.kilosDisponibles(p.id());
         if (kilos.compareTo(disponible) > 0) {
-            log.warn("RF30 validarSaldoDisponible: se intentó sacar {} kg de {} y solo hay {} kg", kilos, p.nombre(), disponible);
+            log.warn("RF30 validarSaldoDisponible: se intentó sacar {} kg de {} y solo hay {} kg", kilos, Registro.texto(p.nombre()), disponible);
             throw new NegocioException("Solo hay " + disponible + " kg de " + p.nombre().toLowerCase() + ": el saldo no puede quedar negativo");
         }
         ResultadoFifo fifo = Calculos.consumirFifo(loteDao.disponiblesFifo(p.id()), kilos);

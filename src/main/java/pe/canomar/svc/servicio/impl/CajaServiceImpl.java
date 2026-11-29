@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.Calculos;
 import pe.canomar.svc.comun.Dinero;
 import pe.canomar.svc.comun.Fechas;
@@ -70,7 +71,7 @@ public class CajaServiceImpl implements CajaService {
         Validar.medio(medio);
         gastoDao.insertar(idActor, Fechas.hoy(), concepto, StringUtils.left(StringUtils.trimToNull(descripcion), 100), m, medio);
         auditoria.registrar(idActor, "REGISTRAR_GASTO", concepto + " · S/ " + m + " · " + medio);
-        log.info("RF38 registrarGasto: {} · S/ {} · {}", concepto, m, medio);
+        log.info("RF38 registrarGasto: {} · S/ {} · {}", Registro.texto(concepto), m, Registro.texto(medio));
     }
 
     @Override
@@ -106,7 +107,7 @@ public class CajaServiceImpl implements CajaService {
         BigDecimal tol = configDao.obtener().toleranciaCuadre();
         if (difE.abs().compareTo(tol) > 0 || difD.abs().compareTo(tol) > 0) {
             log.warn("RF39 detectarDiferenciaCaja: cuadre del {} con diferencia de S/ {} en efectivo y S/ {} en digital (tolerancia S/ {})",
-                    fecha.format(Fechas.DIA), difE, difD, tol);
+                    Registro.texto(fecha.format(Fechas.DIA)), difE, difD, tol);
         }
         if ((difE.abs().compareTo(tol) > 0 || difD.abs().compareTo(tol) > 0) && StringUtils.isBlank(motivo)) {
             throw new NegocioException("Diferencia de S/ " + difE + " en efectivo y S/ " + difD + " en digital: indique el motivo");
@@ -116,7 +117,7 @@ public class CajaServiceImpl implements CajaService {
                 StringUtils.left(StringUtils.trimToNull(motivo), 150), ganancia);
         auditoria.registrar(idActor, "CUADRE_CAJA", fecha.format(Fechas.DIA) + " · diferencia S/ " + difE + " · ganancia S/ " + ganancia);
         log.info("RF39 realizarCuadre: día {} cerrado · esperado S/ {} en efectivo · contado S/ {} · ganancia del día S/ {} (RF40)",
-                fecha.format(Fechas.DIA), m.efectivoEsperado(), Dinero.r2(efectivoContado), ganancia);
+                Registro.texto(fecha.format(Fechas.DIA)), m.efectivoEsperado(), Dinero.r2(efectivoContado), ganancia);
         return cuadreDao.buscar(fecha).orElseThrow();
     }
 
