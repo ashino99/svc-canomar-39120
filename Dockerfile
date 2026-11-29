@@ -9,6 +9,8 @@ RUN mvn -B -q -DskipTests package && cp target/*.jar app.jar
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 ENV TZ=America/Lima
+# En la nube el sitio va por HTTPS: la cookie de sesión lleva el atributo Secure (observación OBS-02 de ZAP)
+ENV COOKIE_SECURE=true
 # Memoria limitada para gastar menos en la nube
 ENV JAVA_OPTS="-Xms64m -Xmx320m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Duser.timezone=America/Lima"
 COPY --from=build /app/app.jar app.jar

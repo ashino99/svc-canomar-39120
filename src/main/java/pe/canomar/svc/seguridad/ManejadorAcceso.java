@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.Authentication;
@@ -42,20 +43,39 @@ public class ManejadorAcceso implements AuthenticationSuccessHandler, Authentica
         UsuarioSesion u = (UsuarioSesion) auth.getPrincipal();
         usuarioDao.actualizarIntentos(u.getId(), 0, null);
         auditoriaDao.registrar(u.getId(), "INICIAR_SESION", "Ingreso de " + u.getUsername());
-        log.info("RF02 iniciarSesion: ingreso correcto de {} con rol {}", Registro.usuario(u.getId(), u.getUsername()), u.getRol());
+        try (MDC.MDCCloseable a = MDC.putCloseable(Registro.MDC_USUARIO, Registro.usuario(u.getId(), u.getUsername()));
+             MDC.MDCCloseable b = MDC.putCloseable(Registro.MDC_ORIGEN, "POST /login")) {
+            log.info("RF02 iniciarSesion: ingreso correcto de {} con rol {}", Registro.usuario(u.getId(), u.getUsername()), u.getRol());
+        }
         response.sendRedirect(request.getContextPath() + "/inicio");
     }
 
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex) throws IOException {
         String usuario = request.getParameter("username");
-        String error = "credenciales";
         String quien = Registro.limpiar(usuario);
+        MDC.put(Registro.MDC_USUARIO, "anonimo");
+        MDC.put(Registro.MDC_ORIGEN, "POST /login");
+        try {
+            registrarFallo(ex, usuario, quien);
+        } finally {
+            MDC.remove(Registro.MDC_USUARIO);
+            MDC.remove(Registro.MDC_ORIGEN);
+        }
+        response.sendRedirect(request.getContextPath() + "/login?error=" + codigoError(ex));
+    }
+
+    private static String codigoError(AuthenticationException ex) {
         if (ex instanceof LockedException) {
-            error = "bloqueado";
+            return "bloqueado";
+        }
+        return ex instanceof DisabledException ? "inactivo" : "credenciales";
+    }
+
+    private void registrarFallo(AuthenticationException ex, String usuario, String quien) {
+        if (ex instanceof LockedException) {
             log.warn("RF02 validarBloqueo: {} intentó ingresar con la cuenta bloqueada", quien);
         } else if (ex instanceof DisabledException) {
-            error = "inactivo";
             log.warn("RF02 validarEstadoUsuario: {} intentó ingresar con la cuenta desactivada", quien);
         } else if (usuario != null) {
             var encontrado = usuarioDao.buscarPorUsuario(usuario.trim());
@@ -75,6 +95,5 @@ public class ManejadorAcceso implements AuthenticationSuccessHandler, Authentica
                 }
             });
         }
-        response.sendRedirect(request.getContextPath() + "/login?error=" + error);
     }
 }
