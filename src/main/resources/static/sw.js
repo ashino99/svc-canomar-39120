@@ -1,5 +1,5 @@
 /* Service worker de SVC-Canomar: permite abrir las pantallas principales sin señal (RF24). */
-const CACHE = 'canomar-v2';
+const CACHE = 'canomar-v3';
 const BASE = self.registration.scope;
 const ESTATICOS = ['css/app.css', 'js/app.js', 'js/vender.js', 'offline.html', 'manifest.webmanifest', 'img/icono-192.png', 'img/icono-512.png'];
 const PAGINAS = ['vender', 'inicio', 'precios', 'saldo'];
