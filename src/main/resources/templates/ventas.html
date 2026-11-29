@@ -7,13 +7,13 @@
     <div th:replace="~{fragments/base :: mensajes}"></div>
     <form th:action="@{/ventas}" method="get" class="fila">
         <input type="date" name="fecha" th:value="${fecha}">
-        <button class="btn btn-sec" style="margin-top:0" type="submit">Consultar</button>
+        <button class="btn btn-sec u-mt0" type="submit">Consultar</button>
     </form>
-    <div class="kpis" style="margin-top:10px">
+    <div class="kpis u-mt10">
         <div class="kpi"><small>Ventas</small><b th:text="${cantidad}">0</b></div>
         <div class="kpi"><small>Total</small><b th:text="${@fmt.soles(total)}">S/ 0</b></div>
     </div>
-    <div class="chips" style="margin-bottom:10px">
+    <div class="chips u-mb10">
         <button type="button" th:each="e : ${porTipo}" th:text="${e.key} + ' ' + ${@fmt.soles(e.value)}"></button>
     </div>
     <div id="pendientes-locales"></div>

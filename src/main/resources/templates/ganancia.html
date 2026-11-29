@@ -7,7 +7,7 @@
     <div th:replace="~{fragments/base :: mensajes}"></div>
     <form th:action="@{/ganancia}" method="get" class="fila">
         <input type="date" name="fecha" th:value="${g.fecha()}">
-        <button class="btn btn-sec" style="margin-top:0" type="submit">Calcular</button>
+        <button class="btn btn-sec u-mt0" type="submit">Calcular</button>
     </form>
     <div th:if="${g.provisional()}" class="alerta alerta-aviso">Resultado provisional: el día aún no tiene cuadre.</div>
     <div class="item"><div><div class="t1">Ventas</div><div class="t2" th:text="${g.ventasCantidad()} + (${g.ventasCantidad() == 1} ? ' venta' : ' ventas')"></div></div><span class="v" th:text="${@fmt.soles(g.ventas())}"></span></div>
@@ -20,9 +20,9 @@
     <form th:action="@{/ganancia}" method="get" class="fila">
         <div><label>Desde</label><input type="date" name="desde" th:value="${desde}"></div>
         <div><label>Hasta</label><input type="date" name="hasta" th:value="${hasta}"></div>
-        <button class="btn btn-sec" type="submit" style="grid-column:span 2">Consultar</button>
+        <button class="btn btn-sec u-span2" type="submit">Consultar</button>
     </form>
-    <div class="item" th:each="c : ${historial}" style="margin-top:6px">
+    <div class="item u-mt6" th:each="c : ${historial}">
         <div><div class="t1" th:text="${@fmt.fecha(c.fecha())}"></div>
             <div class="t2" th:text="'Diferencia ' + ${@fmt.soles(c.diferenciaEfectivo())} + (${c.motivo() != null} ? ' · ' + ${c.motivo()} : '')"></div></div>
         <span class="v" th:text="${@fmt.soles(c.ganancia())}"></span></div>

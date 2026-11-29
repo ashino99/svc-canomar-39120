@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/base :: head('Iniciar sesión')}"></head>
-<body style="padding-bottom:0">
+<body class="u-pb0">
 <main class="login">
     <div class="form">
         <div class="logo">C</div>
@@ -16,7 +16,7 @@
             <input id="password" name="password" type="password" autocomplete="current-password" required>
             <button class="btn" type="submit">Ingresar</button>
         </form>
-        <p style="font-size:13px;margin-top:30px">Si no recuerda su contraseña, pida ayuda al administrador</p>
+        <p class="u-nota">Si no recuerda su contraseña, pida ayuda al administrador</p>
     </div>
     <p th:replace="~{fragments/base :: pie('P01 Iniciar sesión · RF02')}"></p>
 </main>

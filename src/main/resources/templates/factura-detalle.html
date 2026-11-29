@@ -13,9 +13,9 @@
     <p class="ayuda" th:text="${factura.cliente()} + ' · emitida el ' + ${@fmt.fecha(factura.fechaEmision())}"></p>
     <h2>Asociar ventas pendientes (RF43)</h2>
     <form th:action="@{/facturas/{id}/asociar(id=${factura.id()})}" method="post">
-        <label class="item check" th:each="v : ${ventas}" style="font-weight:400">
+        <label class="item check u-normal" th:each="v : ${ventas}">
             <input type="checkbox" name="venta" th:value="${v.id()}" class="venta-factura" th:data-total="${@fmt.plano(v.total())}">
-            <span style="flex:1" th:text="${@fmt.fecha(v.fechaHora().toLocalDate())} + ' · Venta ' + ${v.numero()} + ' · ' + (${v.tipoPago() == 'CREDITO'} ? 'Crédito' : 'Contado')"></span>
+            <span class="u-flex1" th:text="${@fmt.fecha(v.fechaHora().toLocalDate())} + ' · Venta ' + ${v.numero()} + ' · ' + (${v.tipoPago() == 'CREDITO'} ? 'Crédito' : 'Contado')"></span>
             <b th:text="${@fmt.soles(v.total())}"></b>
         </label>
         <p class="ayuda" th:if="${ventas.isEmpty()}">El cliente no tiene ventas pendientes de facturar.</p>

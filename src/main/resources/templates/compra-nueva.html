@@ -10,7 +10,7 @@
         <select name="idProveedor" required>
             <option th:each="p : ${proveedores}" th:value="${p.id()}" th:text="${p.nombre()}"></option>
         </select>
-        <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/proveedores}" class="ayuda" style="display:inline-block">Proveedores y deudas ›</a>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/proveedores}" class="ayuda u-inline">Proveedores y deudas ›</a>
 
         <h2>Productos comprados (RF11)</h2>
         <div id="lineas-compra"></div>

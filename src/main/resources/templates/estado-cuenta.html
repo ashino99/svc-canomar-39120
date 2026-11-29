@@ -9,9 +9,9 @@
     <form th:action="@{/cobranza/{id}/estado(id=${estado.cliente().id()})}" method="get" class="fila">
         <div><label>Desde</label><input type="date" name="desde" th:value="${estado.desde()}"></div>
         <div><label>Hasta</label><input type="date" name="hasta" th:value="${estado.hasta()}"></div>
-        <button class="btn btn-sec" type="submit" style="grid-column:span 2">Generar</button>
+        <button class="btn btn-sec u-span2" type="submit">Generar</button>
     </form>
-    <div class="tabla" style="margin-top:10px"><table>
+    <div class="tabla u-mt10"><table>
         <tr><th>Fecha</th><th>Detalle</th><th class="num">Cargo</th><th class="num">Abono</th><th class="num">Saldo</th></tr>
         <tr><td></td><td><b>Saldo inicial</b></td><td></td><td></td><td class="num"><b th:text="${@fmt.numero(estado.saldoInicial())}"></b></td></tr>
         <tr th:each="m : ${estado.movimientos()}">

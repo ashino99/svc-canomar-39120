@@ -10,7 +10,7 @@
         <label>Cliente (con RUC)</label>
         <select name="idCliente" required><option th:each="c : ${clientes}" th:value="${c.id()}" th:text="${c.nombreComercial()} + ' · ' + ${c.ruc()}"></option></select>
         <div class="fila">
-            <div><label>Serie</label><input name="serie" value="E001" maxlength="4" required style="text-transform:uppercase"></div>
+            <div><label>Serie</label><input class="u-mayus" name="serie" value="E001" maxlength="4" required></div>
             <div><label>Número</label><input name="numero" type="number" min="1" inputmode="numeric" required></div>
         </div>
         <div class="fila">
@@ -24,9 +24,9 @@
     <h2>Pendientes de facturar (RF44)</h2>
     <form th:action="@{/facturas}" method="get" class="fila">
         <input type="month" name="mes" th:value="${mes}">
-        <button class="btn btn-sec" style="margin-top:0" type="submit">Consultar</button>
+        <button class="btn btn-sec u-mt0" type="submit">Consultar</button>
     </form>
-    <div class="item" th:each="p : ${pendientes}" style="margin-top:6px"><div><div class="t1" th:text="${p.cliente()}"></div>
+    <div class="item u-mt6" th:each="p : ${pendientes}"><div><div class="t1" th:text="${p.cliente()}"></div>
         <div class="t2" th:text="'RUC ' + ${p.ruc()} + ' · ' + ${p.ventas()} + (${p.ventas() == 1} ? ' venta' : ' ventas')"></div></div><span class="v naranja" th:text="${@fmt.soles(p.total())}"></span></div>
     <p class="ayuda" th:text="${pendientes.isEmpty()} ? 'No hay ventas por facturar' : 'Total por facturar: ' + ${@fmt.soles(totalPendiente)}"></p>
 

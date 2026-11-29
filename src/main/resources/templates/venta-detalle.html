@@ -18,7 +18,7 @@
     <div class="total"><span>Total</span><span th:text="${@fmt.soles(venta.total())}"></span></div>
 
     <form sec:authorize="hasRole('ADMINISTRADOR')" th:unless="${venta.anulada()}" th:action="@{/ventas/{id}/anular(id=${venta.id()})}" method="post"
-          class="tarjeta" style="margin-top:14px" data-confirmar="¿Anular la venta? Los kilos vuelven al saldo.">
+          class="tarjeta u-mt14" data-confirmar="¿Anular la venta? Los kilos vuelven al saldo.">
         <label>Motivo de la anulación (RF20)</label>
         <input name="motivo" required maxlength="150" placeholder="Ej.: se registró dos veces">
         <p class="ayuda" th:if="${venta.idFactura() != null}">Esta venta tiene factura: también debe emitir una nota de crédito en SUNAT.</p>
