@@ -1,6 +1,8 @@
 package pe.canomar.svc.servicio.impl;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.canomar.svc.comun.Calculos;
@@ -29,6 +31,8 @@ import java.util.Set;
 
 @Service
 public class SaldoServiceImpl implements SaldoService {
+
+    private static final Logger log = LoggerFactory.getLogger(SaldoServiceImpl.class);
 
     private static final Set<String> TIPOS_AJUSTE = Set.of("MERMA", "DESECHO", "CORRECCION");
 
@@ -59,7 +63,11 @@ public class SaldoServiceImpl implements SaldoService {
     @Override
     public List<SaldoLinea> mercaderiaAntigua() {
         int diasAlerta = configDao.obtener().diasAlertaSaldo();
-        return saldo().stream().filter(s -> s.dias() >= diasAlerta).toList();
+        List<SaldoLinea> antiguos = saldo().stream().filter(s -> s.dias() >= diasAlerta).toList();
+        if (!antiguos.isEmpty()) {
+            log.debug("RF29 alertarMercaderiaAntigua: {} lotes con {} días o más", antiguos.size(), diasAlerta);
+        }
+        return antiguos;
     }
 
     @Override
@@ -69,6 +77,7 @@ public class SaldoServiceImpl implements SaldoService {
         BigDecimal k = Validar.montoPositivo(kilos, "Ingrese los kilos");
         BigDecimal valor = salida(p, k, "AUTOCONSUMO", "Consumo de la casa", idActor);
         auditoria.registrar(idActor, "AUTOCONSUMO", p.nombre() + " · " + k + " kg · S/ " + valor);
+        log.info("RF22 registrarAutoconsumo: {} kg de {} para la casa, valorizado en S/ {}", k, p.nombre(), valor);
         return valor;
     }
 
@@ -93,6 +102,7 @@ public class SaldoServiceImpl implements SaldoService {
             valor = entrada(p, k, tipo, motivo, idActor);
         }
         auditoria.registrar(idActor, "AJUSTE_SALDO", p.nombre() + " · " + k + " kg · " + tipo + " · " + motivo);
+        log.info("RF30 registrarAjuste: {} {} kg de {} por {} · valor S/ {}", tipo, k, p.nombre(), motivo, valor);
         return valor;
     }
 
@@ -121,6 +131,10 @@ public class SaldoServiceImpl implements SaldoService {
             }
             BigDecimal esperado = esperados.getOrDefault(e.getKey(), Dinero.CERO);
             BigDecimal pct = Calculos.porcentajeDiferencia(Dinero.r2(e.getValue()), esperado);
+            if (pct.compareTo(cfg.toleranciaConsumo()) > 0 && !StringUtils.isBlank(motivos.get(e.getKey()))) {
+                log.warn("RF27 detectarDiferenciaSaldo: producto {} con {}% de diferencia entre lo esperado y lo pesado ({})", e.getKey(), pct,
+                        motivos.get(e.getKey()));
+            }
             if (pct.compareTo(cfg.toleranciaConsumo()) > 0 && StringUtils.isBlank(motivos.get(e.getKey()))) {
                 faltaMotivo.add(producto(e.getKey()).nombre() + ": diferencia de " + pct + "%");
             }
@@ -147,6 +161,7 @@ public class SaldoServiceImpl implements SaldoService {
             productos++;
         }
         auditoria.registrar(idActor, "CIERRE_PUESTO", "Saldo para mañana: " + totalReal + " kg en " + productos + " productos");
+        log.info("RF27 registrarCierre: saldo para mañana de {} kg en {} productos", totalReal, productos);
         return totalReal;
     }
 
@@ -154,6 +169,7 @@ public class SaldoServiceImpl implements SaldoService {
     private BigDecimal salida(Producto p, BigDecimal kilos, String tipo, String motivo, int idActor) {
         BigDecimal disponible = loteDao.kilosDisponibles(p.id());
         if (kilos.compareTo(disponible) > 0) {
+            log.warn("RF30 validarSaldoDisponible: se intentó sacar {} kg de {} y solo hay {} kg", kilos, p.nombre(), disponible);
             throw new NegocioException("Solo hay " + disponible + " kg de " + p.nombre().toLowerCase() + ": el saldo no puede quedar negativo");
         }
         ResultadoFifo fifo = Calculos.consumirFifo(loteDao.disponiblesFifo(p.id()), kilos);

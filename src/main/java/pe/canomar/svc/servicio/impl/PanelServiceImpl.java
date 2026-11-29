@@ -1,5 +1,7 @@
 package pe.canomar.svc.servicio.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import pe.canomar.svc.comun.Dinero;
 import pe.canomar.svc.comun.Fechas;
@@ -20,6 +22,8 @@ import java.util.List;
 
 @Service
 public class PanelServiceImpl implements PanelService {
+
+    private static final Logger log = LoggerFactory.getLogger(PanelServiceImpl.class);
 
     private final CajaService caja;
     private final CreditoService credito;
@@ -43,6 +47,7 @@ public class PanelServiceImpl implements PanelService {
         List<SaldoLinea> lineas = saldo.saldo();
         BigDecimal kilos = lineas.stream().map(l -> l.lote().kilos()).reduce(BigDecimal.ZERO, BigDecimal::add);
         List<SaldoCliente> vencidos = saldos.stream().filter(s -> s.conVencido() || s.sobreLimite()).toList();
+        log.debug("RF46 consultarPanel: ventas S/ {} · por cobrar S/ {} · {} clientes con deuda vencida (RF34)", g.ventas(), porCobrar, vencidos.size());
         return new Panel(g.ventas(), g.ventasCantidad(), g.ganancia(), Dinero.r2(porCobrar), Dinero.r2(deudaProv), Dinero.r2(kilos),
                 saldo.mercaderiaAntigua(), vencidos);
     }

@@ -1,6 +1,8 @@
 package pe.canomar.svc.servicio.impl;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +17,8 @@ import java.util.Set;
 
 @Service
 public class UsuarioServiceImpl implements UsuarioService {
+
+    private static final Logger log = LoggerFactory.getLogger(UsuarioServiceImpl.class);
 
     static final int LONGITUD_MINIMA = 8;
     private static final Set<String> ROLES = Set.of("VENDEDOR", "ADMINISTRADOR", "CONTADOR");
@@ -54,6 +58,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
         int id = dao.insertar(nombre, login, encoder.encode(clave), rol);
         auditoria.registrar(idActor, "REGISTRAR_USUARIO", login + " · " + rol);
+        log.info("RF01 registrarUsuario: usuario {} creado con rol {} (contraseña guardada con BCrypt)", login, rol);
         return id;
     }
 
@@ -69,6 +74,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
         dao.cambiarEstado(idUsuario, "INACTIVO");
         auditoria.registrar(idActor, "DESACTIVAR_USUARIO", u.usuario());
+        log.info("RF05 desactivarUsuario: el usuario {} ya no puede ingresar", u.usuario());
     }
 
     @Override
@@ -77,6 +83,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         Usuario u = dao.buscarPorId(idUsuario).orElseThrow(() -> new NegocioException("El usuario no existe"));
         dao.cambiarEstado(idUsuario, "ACTIVO");
         auditoria.registrar(idActor, "ACTIVAR_USUARIO", u.usuario());
+        log.info("RF05 activarUsuario: el usuario {} puede volver a ingresar", u.usuario());
     }
 
     @Override
@@ -88,10 +95,12 @@ public class UsuarioServiceImpl implements UsuarioService {
         validarClave(nueva);
         Usuario u = dao.buscarPorId(idUsuario).orElseThrow(() -> new NegocioException("El usuario no existe"));
         if (actual == null || !encoder.matches(actual, u.claveHash())) {
+            log.warn("RF04 verificarClaveActual: {} ingresó mal su contraseña actual", u.usuario());
             throw new NegocioException("La contraseña actual es incorrecta");
         }
         dao.actualizarClave(idUsuario, encoder.encode(nueva));
         auditoria.registrar(idUsuario, "CAMBIAR_CLAVE", u.usuario());
+        log.info("RF04 cambiarClave: {} cambió su contraseña", u.usuario());
     }
 
     private void validarClave(String clave) {

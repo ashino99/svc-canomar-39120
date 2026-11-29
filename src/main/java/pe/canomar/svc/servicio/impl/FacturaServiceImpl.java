@@ -1,6 +1,8 @@
 package pe.canomar.svc.servicio.impl;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.canomar.svc.comun.ConfirmacionException;
@@ -27,6 +29,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class FacturaServiceImpl implements FacturaService {
+
+    private static final Logger log = LoggerFactory.getLogger(FacturaServiceImpl.class);
 
     private final FacturaDao facturaDao;
     private final ClienteDao clienteDao;
@@ -63,6 +67,8 @@ public class FacturaServiceImpl implements FacturaService {
         }
         int id = facturaDao.insertar(idCliente, s, numero, fechaEmision, imp, detraccion);
         auditoria.registrar(idActor, "REGISTRAR_FACTURA", s + "-" + String.format("%06d", numero) + " · " + c.nombreComercial() + " · S/ " + imp);
+        log.info("RF42 registrarFactura: {}-{} a {} por S/ {}{}", s, String.format("%06d", numero), c.nombreComercial(), imp,
+                detraccion ? " (con detracción)" : "");
         return id;
     }
 
@@ -84,11 +90,15 @@ public class FacturaServiceImpl implements FacturaService {
             suma = suma.add(v.total());
         }
         BigDecimal dif = Dinero.r2(f.diferencia().subtract(suma));
+        if (dif.signum() != 0 && confirmado) {
+            log.warn("RF43 validarImporteFactura: {} quedó asociada con una diferencia de S/ {}", f.comprobante(), dif);
+        }
         if (dif.signum() != 0 && !confirmado) {
             throw new ConfirmacionException("La suma de las ventas (S/ " + Dinero.r2(suma) + ") difiere del importe pendiente de la factura en S/ " + dif + ". ¿Confirmar?");
         }
         ventaDao.asignarFactura(idsVenta, idFactura);
         auditoria.registrar(idActor, "ASOCIAR_VENTAS", f.comprobante() + " · " + idsVenta.size() + " ventas · diferencia S/ " + dif);
+        log.info("RF43 asociarVentas: {} ventas asociadas a la factura {} por S/ {}", idsVenta.size(), f.comprobante(), Dinero.r2(suma));
         return dif;
     }
 

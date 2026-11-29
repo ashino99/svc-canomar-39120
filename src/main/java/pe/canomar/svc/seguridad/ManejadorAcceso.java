@@ -12,6 +12,7 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 import pe.canomar.svc.comun.Fechas;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.dao.AuditoriaDao;
 import pe.canomar.svc.dao.UsuarioDao;
 
@@ -41,7 +42,7 @@ public class ManejadorAcceso implements AuthenticationSuccessHandler, Authentica
         UsuarioSesion u = (UsuarioSesion) auth.getPrincipal();
         usuarioDao.actualizarIntentos(u.getId(), 0, null);
         auditoriaDao.registrar(u.getId(), "INICIAR_SESION", "Ingreso de " + u.getUsername());
-        log.info("Inicio de sesión: {}", u.getUsername());
+        log.info("RF02 iniciarSesion: ingreso correcto de {} con rol {}", Registro.usuario(u.getId(), u.getUsername()), u.getRol());
         response.sendRedirect(request.getContextPath() + "/inicio");
     }
 
@@ -49,19 +50,28 @@ public class ManejadorAcceso implements AuthenticationSuccessHandler, Authentica
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException ex) throws IOException {
         String usuario = request.getParameter("username");
         String error = "credenciales";
+        String quien = Registro.limpiar(usuario);
         if (ex instanceof LockedException) {
             error = "bloqueado";
+            log.warn("RF02 validarBloqueo: {} intentó ingresar con la cuenta bloqueada", quien);
         } else if (ex instanceof DisabledException) {
             error = "inactivo";
+            log.warn("RF02 validarEstadoUsuario: {} intentó ingresar con la cuenta desactivada", quien);
         } else if (usuario != null) {
-            usuarioDao.buscarPorUsuario(usuario.trim()).ifPresent(u -> {
+            var encontrado = usuarioDao.buscarPorUsuario(usuario.trim());
+            if (encontrado.isEmpty()) {
+                log.warn("RF02 iniciarSesion: intento con un usuario que no existe ({})", quien);
+            }
+            encontrado.ifPresent(u -> {
                 int intentos = u.intentosFallidos() + 1;
                 if (intentos >= MAX_INTENTOS) {
                     usuarioDao.actualizarIntentos(u.id(), 0, Fechas.ahora().plusMinutes(MINUTOS_BLOQUEO));
                     auditoriaDao.registrar(u.id(), "BLOQUEO_ACCESO", "Bloqueado " + MINUTOS_BLOQUEO + " min por intentos fallidos");
-                    log.warn("Usuario bloqueado por intentos fallidos: {}", u.usuario());
+                    log.error("RF02 bloquearUsuario: {} bloqueado {} minutos tras {} intentos fallidos (posible ataque de fuerza bruta)",
+                            u.usuario(), MINUTOS_BLOQUEO, MAX_INTENTOS);
                 } else {
                     usuarioDao.actualizarIntentos(u.id(), intentos, null);
+                    log.warn("RF02 contarIntentos: contraseña incorrecta para {}, intento {} de {}", u.usuario(), intentos, MAX_INTENTOS);
                 }
             });
         }
