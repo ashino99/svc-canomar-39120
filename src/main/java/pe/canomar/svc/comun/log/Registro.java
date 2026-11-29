@@ -37,12 +37,23 @@ public final class Registro {
         if (texto == null) {
             return "-";
         }
-        String t = texto.replaceAll("[\\r\\n\\t]", "_").trim();
+        String t = texto.replace('\n', '_').replace('\r', '_').replace('\t', '_').trim();
         return t.length() > 40 ? t.substring(0, 40) + "…" : t;
+    }
+
+    /**
+     * Prepara para el log un dato que viene del usuario o de la base de datos (nombres, motivos, mensajes, fechas):
+     * cambia los saltos de línea por espacios para que no se puedan inventar líneas falsas (CodeQL java/log-injection).
+     */
+    public static String texto(Object valor) {
+        if (valor == null) {
+            return "-";
+        }
+        return String.valueOf(valor).replace('\n', ' ').replace('\r', ' ');
     }
 
     /** Identificador de usuario para el log: id y nombre de usuario, nunca la contraseña. */
     public static String usuario(int id, String login) {
-        return id + ":" + login;
+        return texto(id + ":" + login);
     }
 }

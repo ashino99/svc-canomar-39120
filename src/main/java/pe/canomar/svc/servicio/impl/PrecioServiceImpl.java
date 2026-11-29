@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.Calculos;
 import pe.canomar.svc.comun.ConfirmacionException;
 import pe.canomar.svc.comun.Dinero;
@@ -61,7 +62,7 @@ public class PrecioServiceImpl implements PrecioService {
             }
         }
         if (!bajoCosto.isEmpty() && confirmado) {
-            log.warn("RF15 detectarPrecioBajoCosto: se confirmaron precios por debajo del costo: {}", String.join(" · ", bajoCosto));
+            log.warn("RF15 detectarPrecioBajoCosto: se confirmaron precios por debajo del costo: {}", Registro.texto(String.join(" · ", bajoCosto)));
         }
         if (!bajoCosto.isEmpty() && !confirmado) {
             throw new ConfirmacionException(String.join(" · ", bajoCosto) + ". ¿Confirmar los precios?");
@@ -74,7 +75,7 @@ public class PrecioServiceImpl implements PrecioService {
             }
         }
         auditoria.registrar(idActor, "PRECIOS_DEL_DIA", guardados + " productos");
-        log.info("RF15 guardarPrecios: precios del {} registrados para {} productos", hoy.format(Fechas.DIA), guardados);
+        log.info("RF15 guardarPrecios: precios del {} registrados para {} productos", Registro.texto(hoy.format(Fechas.DIA)), guardados);
         return guardados;
     }
 

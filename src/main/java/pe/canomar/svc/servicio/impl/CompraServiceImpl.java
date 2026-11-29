@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.Calculos;
 import pe.canomar.svc.comun.Dinero;
 import pe.canomar.svc.comun.Fechas;
@@ -73,7 +74,7 @@ public class CompraServiceImpl implements CompraService {
         }
         int id = proveedorDao.insertar(new Proveedor(null, n, r, t, StringUtils.trimToNull(telefono)));
         auditoria.registrar(idActor, "REGISTRAR_PROVEEDOR", n + " · " + t);
-        log.info("RF10 registrarProveedor: proveedor {} ({}) registrado con id {}", n, t, id);
+        log.info("RF10 registrarProveedor: proveedor {} ({}) registrado con id {}", Registro.texto(n), Registro.texto(t), id);
         return id;
     }
 
@@ -111,8 +112,8 @@ public class CompraServiceImpl implements CompraService {
         }
         productos.forEach(precioService::recalcularCosto);
         auditoria.registrar(idActor, "REGISTRAR_COMPRA", prov.nombre() + " · " + kilos + " kg · S/ " + total + " · " + tipoPago);
-        log.info("RF11 registrarCompra: compra {} a {} · {} kg · S/ {} · {}; se crearon {} lotes", idCompra, prov.nombre(), kilos, total,
-                tipoPago, items.size());
+        log.info("RF11 registrarCompra: compra {} a {} · {} kg · S/ {} · {}; se crearon {} lotes", idCompra, Registro.texto(prov.nombre()), kilos, total,
+                Registro.texto(tipoPago), items.size());
         return idCompra;
     }
 
@@ -137,7 +138,7 @@ public class CompraServiceImpl implements CompraService {
             throw new NegocioException("El pago supera la deuda (S/ " + d.deuda() + ")");
         }
         compraDao.insertarPago(idProveedor, idActor, Fechas.hoy(), m, medio);
-        log.info("RF13 registrarPagoProveedor: S/ {} ({}) a {}; deuda pendiente S/ {}", m, medio, d.proveedor(), d.deuda().subtract(m));
+        log.info("RF13 registrarPagoProveedor: S/ {} ({}) a {}; deuda pendiente S/ {}", m, Registro.texto(medio), Registro.texto(d.proveedor()), d.deuda().subtract(m));
         auditoria.registrar(idActor, "PAGO_PROVEEDOR", d.proveedor() + " · S/ " + m + " · " + medio);
         return d.deuda().subtract(m);
     }

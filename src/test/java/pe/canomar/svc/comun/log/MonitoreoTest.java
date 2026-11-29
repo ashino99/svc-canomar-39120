@@ -45,6 +45,13 @@ class MonitoreoTest {
     }
 
     @Test
+    @DisplayName("Seguridad (CodeQL log injection): los datos del usuario no pueden partir una línea del log")
+    void textoSinSaltosDeLinea() {
+        assertEquals("Rest  INFO falso", Registro.texto("Rest\r\nINFO falso"));
+        assertEquals("-", Registro.texto(null));
+    }
+
+    @Test
     @DisplayName("Monitoreo: niveles INFO, WARNING, ERROR y CRITICAL")
     void niveles() {
         NivelConverter conv = new NivelConverter();

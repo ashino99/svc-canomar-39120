@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.seguridad.ManejadorAcceso;
 
 /**
@@ -47,7 +48,7 @@ public class SecurityConfig {
                 .logout(l -> l.logoutUrl("/logout").logoutSuccessUrl("/login?salida").deleteCookies("JSESSIONID")
                         .addLogoutHandler((req, res, auth) -> {
                             if (auth != null) {
-                                log.info("RF03 cerrarSesion: {} cerró su sesión", auth.getName());
+                                log.info("RF03 cerrarSesion: {} cerró su sesión", Registro.texto(auth.getName()));
                             }
                         })
                         .permitAll())
