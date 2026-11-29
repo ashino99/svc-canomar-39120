@@ -21,6 +21,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.Dinero;
 import pe.canomar.svc.comun.Fechas;
 import pe.canomar.svc.comun.NegocioException;
@@ -83,9 +84,9 @@ public class ReporteServiceImpl implements ReporteService {
             }
         }
         if (sinCuadre > 0) {
-            log.warn("RF45 generarCierreMensual: {} tiene {} días con ventas sin cuadre de caja", mes, sinCuadre);
+            log.warn("RF45 generarCierreMensual: {} tiene {} días con ventas sin cuadre de caja", Registro.texto(mes), sinCuadre);
         }
-        log.info("RF45 generarCierreMensual: cierre de {} generado", mes);
+        log.info("RF45 generarCierreMensual: cierre de {} generado", Registro.texto(mes));
         return new CierreMensual(mes, ventaDao.totalVentas(desde, hasta), ventaDao.costoVendido(desde, hasta), compraDao.totalCompras(desde, hasta),
                 gastoDao.total(desde, hasta), loteDao.perdidas(desde, hasta), facturaDao.totalEmitido(desde, hasta), sinCuadre, !hasta.isBefore(hoy));
     }
@@ -95,13 +96,13 @@ public class ReporteServiceImpl implements ReporteService {
         if (desde == null || hasta == null || desde.isAfter(hasta)) {
             throw new NegocioException("Revise el rango de fechas");
         }
-        log.info("RF47 calcularGananciaProducto: del {} al {}", desde.format(Fechas.DIA), hasta.format(Fechas.DIA));
+        log.info("RF47 calcularGananciaProducto: del {} al {}", Registro.texto(desde.format(Fechas.DIA)), Registro.texto(hasta.format(Fechas.DIA)));
         return ventaDao.gananciaPorProducto(desde, hasta);
     }
 
     @Override
     public byte[] excelCierreMensual(YearMonth mes) {
-        log.info("RF48 exportarExcel: cierre mensual de {}", mes);
+        log.info("RF48 exportarExcel: cierre mensual de {}", Registro.texto(mes));
         CierreMensual c = cierreMensual(mes);
         try (Workbook wb = new XSSFWorkbook()) {
             Estilos e = new Estilos(wb);
@@ -144,7 +145,7 @@ public class ReporteServiceImpl implements ReporteService {
 
     @Override
     public byte[] excelVentas(LocalDate desde, LocalDate hasta) {
-        log.info("RF48 exportarExcel: ventas del {} al {}", desde, hasta);
+        log.info("RF48 exportarExcel: ventas del {} al {}", Registro.texto(desde), Registro.texto(hasta));
         if (desde == null || hasta == null || desde.isAfter(hasta)) {
             throw new NegocioException("Revise el rango de fechas");
         }
@@ -180,7 +181,7 @@ public class ReporteServiceImpl implements ReporteService {
 
     @Override
     public byte[] pdfEstadoCuenta(EstadoCuenta ec) {
-        log.info("RF37 generarPdfEstadoCuenta: estado de cuenta de {} para compartir", ec.cliente().nombreComercial());
+        log.info("RF37 generarPdfEstadoCuenta: estado de cuenta de {} para compartir", Registro.texto(ec.cliente().nombreComercial()));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Document doc = new Document(PageSize.A4, 40, 40, 40, 40);
         try {
