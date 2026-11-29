@@ -45,7 +45,7 @@ public class ManejadorAcceso implements AuthenticationSuccessHandler, Authentica
         auditoriaDao.registrar(u.getId(), "INICIAR_SESION", "Ingreso de " + u.getUsername());
         try (MDC.MDCCloseable a = MDC.putCloseable(Registro.MDC_USUARIO, Registro.usuario(u.getId(), u.getUsername()));
              MDC.MDCCloseable b = MDC.putCloseable(Registro.MDC_ORIGEN, "POST /login")) {
-            log.info("RF02 iniciarSesion: ingreso correcto de {} con rol {}", Registro.usuario(u.getId(), u.getUsername()), u.getRol());
+            log.info("RF02 iniciarSesion: ingreso correcto de {} con rol {}", Registro.usuario(u.getId(), u.getUsername()), Registro.texto(u.getRol()));
         }
         response.sendRedirect(request.getContextPath() + "/inicio");
     }
@@ -88,10 +88,10 @@ public class ManejadorAcceso implements AuthenticationSuccessHandler, Authentica
                     usuarioDao.actualizarIntentos(u.id(), 0, Fechas.ahora().plusMinutes(MINUTOS_BLOQUEO));
                     auditoriaDao.registrar(u.id(), "BLOQUEO_ACCESO", "Bloqueado " + MINUTOS_BLOQUEO + " min por intentos fallidos");
                     log.error("RF02 bloquearUsuario: {} bloqueado {} minutos tras {} intentos fallidos (posible ataque de fuerza bruta)",
-                            u.usuario(), MINUTOS_BLOQUEO, MAX_INTENTOS);
+                            Registro.texto(u.usuario()), MINUTOS_BLOQUEO, MAX_INTENTOS);
                 } else {
                     usuarioDao.actualizarIntentos(u.id(), intentos, null);
-                    log.warn("RF02 contarIntentos: contraseña incorrecta para {}, intento {} de {}", u.usuario(), intentos, MAX_INTENTOS);
+                    log.warn("RF02 contarIntentos: contraseña incorrecta para {}, intento {} de {}", Registro.texto(u.usuario()), intentos, MAX_INTENTOS);
                 }
             });
         }

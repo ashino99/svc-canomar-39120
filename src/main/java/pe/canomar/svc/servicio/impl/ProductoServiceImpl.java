@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.Dinero;
 import pe.canomar.svc.comun.NegocioException;
 import pe.canomar.svc.dao.LoteDao;
@@ -55,7 +56,7 @@ public class ProductoServiceImpl implements ProductoService {
         Producto p = validar(null, nombre, nombreCorto, categoria, "ACTIVO");
         int id = dao.insertar(p);
         auditoria.registrar(idActor, "REGISTRAR_PRODUCTO", p.nombre());
-        log.info("RF06 registrarProducto: {} ({}) registrado con id {}", p.nombre(), p.categoria(), id);
+        log.info("RF06 registrarProducto: {} ({}) registrado con id {}", Registro.texto(p.nombre()), Registro.texto(p.categoria()), id);
         return id;
     }
 
@@ -67,13 +68,13 @@ public class ProductoServiceImpl implements ProductoService {
         if ("INACTIVO".equals(estado)) {
             BigDecimal kilos = loteDao.kilosDisponibles(idProducto);
             if (Dinero.positivo(kilos)) {
-                log.warn("RF07 validarSaldoProducto: no se puede inactivar {}, aún tiene {} kg", p.nombre(), kilos);
+                log.warn("RF07 validarSaldoProducto: no se puede inactivar {}, aún tiene {} kg", Registro.texto(p.nombre()), kilos);
                 throw new NegocioException("No se puede inactivar: tiene " + kilos + " kg en saldo");
             }
         }
         dao.actualizar(p);
         auditoria.registrar(idActor, "EDITAR_PRODUCTO", p.nombre() + " · " + estado);
-        log.info("RF07 editarProducto: {} actualizado, estado {}", p.nombre(), p.estado());
+        log.info("RF07 editarProducto: {} actualizado, estado {}", Registro.texto(p.nombre()), Registro.texto(p.estado()));
     }
 
     private Producto validar(Integer id, String nombre, String nombreCorto, String categoria, String estado) {

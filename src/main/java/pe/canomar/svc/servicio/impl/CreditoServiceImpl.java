@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.Calculos;
 import pe.canomar.svc.comun.Calculos.Aplicacion;
 import pe.canomar.svc.comun.Calculos.Pendiente;
@@ -108,7 +109,7 @@ public class CreditoServiceImpl implements CreditoService {
             compromisoDao.marcarCumplidos(idCliente);
         }
         auditoria.registrar(idActor, "REGISTRAR_ABONO", s.nombre() + " · S/ " + m + " · " + medio + " · saldo S/ " + nuevo);
-        log.info("RF31 registrarAbono: S/ {} ({}) de {} aplicado a las ventas más antiguas; nuevo saldo S/ {}", m, medio, s.nombre(), nuevo);
+        log.info("RF31 registrarAbono: S/ {} ({}) de {} aplicado a las ventas más antiguas; nuevo saldo S/ {}", m, Registro.texto(medio), Registro.texto(s.nombre()), nuevo);
         return nuevo;
     }
 
@@ -150,7 +151,7 @@ public class CreditoServiceImpl implements CreditoService {
             throw new NegocioException("El cliente no tiene deudas");
         }
         compromisoDao.insertar(idCliente, fecha, m);
-        log.info("RF35 registrarCompromiso: {} se compromete a pagar S/ {} el {}", s.nombre(), m, fecha.format(Fechas.DIA));
+        log.info("RF35 registrarCompromiso: {} se compromete a pagar S/ {} el {}", Registro.texto(s.nombre()), m, Registro.texto(fecha.format(Fechas.DIA)));
         auditoria.registrar(idActor, "COMPROMISO_PAGO", s.nombre() + " · S/ " + m + " para el " + fecha.format(Fechas.DIA));
     }
 
@@ -190,8 +191,8 @@ public class CreditoServiceImpl implements CreditoService {
             saldo = saldo.add(Dinero.nz(m.cargo())).subtract(Dinero.nz(m.abono()));
             conSaldo.add(new Movimiento(m.fecha(), m.descripcion(), m.cargo(), m.abono(), Dinero.r2(saldo)));
         }
-        log.info("RF36 generarEstadoCuenta: {} del {} al {} con {} movimientos, saldo S/ {}", c.nombreComercial(),
-                desde.format(Fechas.DIA), hasta.format(Fechas.DIA), conSaldo.size(), Dinero.r2(saldo));
+        log.info("RF36 generarEstadoCuenta: {} del {} al {} con {} movimientos, saldo S/ {}", Registro.texto(c.nombreComercial()),
+                Registro.texto(desde.format(Fechas.DIA)), Registro.texto(hasta.format(Fechas.DIA)), conSaldo.size(), Dinero.r2(saldo));
         return new EstadoCuenta(c, desde, hasta, inicial, conSaldo, Dinero.r2(saldo));
     }
 

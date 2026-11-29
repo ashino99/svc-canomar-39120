@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.Calculos;
 import pe.canomar.svc.comun.Calculos.Consumo;
 import pe.canomar.svc.comun.Calculos.ResultadoFifo;
@@ -87,7 +88,7 @@ public class VentaServiceImpl implements VentaService {
             }
             if (ventaDao.existeUuid(v.uuid())) {
                 out.add(new ResultadoSync(v.uuid(), "DUPLICADA", "Ya estaba registrada"));
-                log.warn("RF25 sincronizarVentas: la venta {} ya estaba registrada, se ignora el duplicado", v.uuid());
+                log.warn("RF25 sincronizarVentas: la venta {} ya estaba registrada, se ignora el duplicado", Registro.texto(v.uuid()));
                 continue;
             }
             try {
@@ -97,9 +98,9 @@ public class VentaServiceImpl implements VentaService {
             } catch (NegocioException e) {
                 out.add(new ResultadoSync(v.uuid(), "RECHAZADA", e.getMessage()));
                 auditoria.registrar(idActor, "VENTA_RECHAZADA", v.uuid() + ": " + e.getMessage());
-                log.warn("RF25 sincronizarVentas: venta {} rechazada: {}", v.uuid(), e.getMessage());
+                log.warn("RF25 sincronizarVentas: venta {} rechazada: {}", Registro.texto(v.uuid()), Registro.texto(e.getMessage()));
             } catch (RuntimeException e) {
-                log.error("RF25 sincronizarVentas: falla al guardar la venta {} enviada sin conexión", v.uuid(), e);
+                log.error("RF25 sincronizarVentas: falla al guardar la venta {} enviada sin conexión", Registro.texto(v.uuid()), e);
                 throw e;
             }
         }
@@ -146,7 +147,7 @@ public class VentaServiceImpl implements VentaService {
             BigDecimal disponible = loteDao.kilosDisponibles(p.id());
             if (kilos.compareTo(disponible) > 0) {
                 avisos.add("Solo quedan " + disponible + " kg de " + p.nombre().toLowerCase());
-                log.warn("RF17 validarSaldoDisponible: se venden {} kg de {} y solo hay {} kg", kilos, p.nombre(), disponible);
+                log.warn("RF17 validarSaldoDisponible: se venden {} kg de {} y solo hay {} kg", kilos, Registro.texto(p.nombre()), disponible);
             }
             items.add(new ItemVenta(p.id(), kilos, precio));
         }
@@ -166,7 +167,7 @@ public class VentaServiceImpl implements VentaService {
             SaldoCliente s = credito.saldo(c.id());
             if (total.compareTo(s.disponible()) > 0) {
                 String msg = "Supera el límite de crédito: disponible S/ " + s.disponible() + " de S/ " + c.limiteCredito();
-                log.warn("RF18 validarLimiteCredito: venta de S/ {} a {} supera el disponible S/ {}{}", total, c.nombreComercial(),
+                log.warn("RF18 validarLimiteCredito: venta de S/ {} a {} supera el disponible S/ {}{}", total, Registro.texto(c.nombreComercial()),
                         s.disponible(), esAdministrador ? " (autorizada por el administrador)" : " (rechazada)");
                 if (!esAdministrador) {
                     throw new NegocioException(msg + ". Requiere autorización del administrador");
@@ -198,7 +199,7 @@ public class VentaServiceImpl implements VentaService {
         auditoria.registrar(idActor, "REGISTRAR_VENTA", String.format("%04d", idVenta) + " · S/ " + total + " · " + tipo
                 + (sincronizada != null ? " · sin conexión" : ""));
         String rf = v.esRemate() ? "RF21" : (esCredito ? "RF18" : "RF17");
-        log.info("{} registrarVenta: venta {} · S/ {} calculado por peso (RF19) · {}{}", rf, String.format("%04d", idVenta), total, tipo,
+        log.info("{} registrarVenta: venta {} · S/ {} calculado por peso (RF19) · {}{}", rf, String.format("%04d", idVenta), total, Registro.texto(tipo),
                 sincronizada != null ? " · sin conexión" : "");
         return idVenta;
     }
@@ -232,9 +233,9 @@ public class VentaServiceImpl implements VentaService {
         ventaDao.anular(idVenta, StringUtils.left(StringUtils.normalizeSpace(motivo), 150));
         auditoria.registrar(idActor, "ANULAR_VENTA", v.numero() + " · S/ " + v.total() + " · " + motivo
                 + (v.idFactura() != null ? " · tenía factura: emitir nota de crédito en SUNAT" : ""));
-        log.info("RF20 anularVenta: venta {} de S/ {} anulada, se devolvieron {} kg al saldo", v.numero(), v.total(), kilos);
+        log.info("RF20 anularVenta: venta {} de S/ {} anulada, se devolvieron {} kg al saldo", Registro.texto(v.numero()), v.total(), kilos);
         if (v.idFactura() != null) {
-            log.warn("RF20 anularVenta: la venta {} tenía factura; falta emitir la nota de crédito en SUNAT", v.numero());
+            log.warn("RF20 anularVenta: la venta {} tenía factura; falta emitir la nota de crédito en SUNAT", Registro.texto(v.numero()));
         }
     }
 

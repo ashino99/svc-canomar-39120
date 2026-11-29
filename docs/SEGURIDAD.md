@@ -36,6 +36,7 @@ El escaneo activo **no encontró** inyección SQL, XSS, recorrido de rutas ni ej
 | OBS-01 | Falta la cabecera **Content-Security-Policy**: si alguien lograra inyectar un `<script>`, el navegador lo ejecutaría | Medio | Se agregó una CSP que solo permite scripts, estilos, imágenes y conexiones del mismo sitio (`script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`). También se agregaron `Referrer-Policy: same-origin` y `Permissions-Policy` (cámara, micrófono y ubicación desactivados) | `SecurityConfig.java` |
 | OBS-02 | La cookie de sesión `JSESSIONID` no tiene **Secure**: podría viajar sin cifrar | Bajo | En la nube la cookie se marca `Secure` (`COOKIE_SECURE=true` en el `Dockerfile`). En la PC, que usa HTTP, se deja desactivado para poder entrar | `application.properties`, `Dockerfile` |
 | OBS-03 | La cookie de sesión no tiene **SameSite**: otro sitio podría enviarla en una petición falsificada | Bajo | `SameSite=Lax` en la cookie de sesión. Se suma al token CSRF que ya tenían todos los formularios | `application.properties` |
+| OBS-05 | **CodeQL** (análisis estático) marcó *Log Injection* (CWE-117, riesgo medio): varios logs escribían datos escritos por el usuario (nombres, motivos, mensajes) sin quitar los saltos de línea, y alguien podría inventar líneas falsas en el log | Medio | Todos los datos que vienen del usuario o de la base pasan por `Registro.texto()`, que cambia `\r` y `\n` por espacios. Además, el login usa `Registro.limpiar()`. Prueba: `MonitoreoTest.textoSinSaltosDeLinea` | `Registro.java` y los servicios |
 | OBS-04 | Hallazgo propio: las líneas de log del login no tenían usuario ni pantalla de origen | Bajo | El login pone usuario y origen en el contexto del log | `ManejadorAcceso.java` |
 
 Riesgo aceptado: `style-src` permite estilos en línea (`'unsafe-inline'`) porque algunas pantallas usan el atributo `style`. Los estilos no ejecutan código; los scripts en línea siguen bloqueados.
@@ -61,4 +62,8 @@ Pendiente: repetir el escaneo cuando el cambio esté desplegado en Railway. Info
 
 ## 6. Análisis estático (CodeQL) y dependencias (Dependabot)
 
-Pendiente: captura de la pestaña *Security and quality* del repositorio.
+CodeQL se ejecuta en cada PR hacia `develop` y `main` (`.github/workflows/codeql.yml`, consultas `security-extended`).
+- PR #9: sin alertas nuevas en el código cambiado (captura `capturas/seguridad/SEG-01_PR9_checks_codeql.png`).
+- PR #10 (`develop → main`): en el primer análisis completo aparecieron alertas **Log Injection** (riesgo medio). Se levantaron en la observación OBS-05.
+
+Pendiente: captura final de *Security and quality › Code scanning* sin alertas abiertas.
