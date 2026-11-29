@@ -8,11 +8,11 @@
     <h2>Cierre mensual (RF45)</h2>
     <form th:action="@{/reportes}" method="get" class="fila">
         <input type="month" name="mes" th:value="${mes}">
-        <button class="btn btn-sec" style="margin-top:0" type="submit">Generar</button>
+        <button class="btn btn-sec u-mt0" type="submit">Generar</button>
     </form>
-    <div th:if="${cierre.parcial()}" class="alerta alerta-aviso" style="margin-top:10px">El mes aún no termina: el cierre es parcial.</div>
+    <div th:if="${cierre.parcial()}" class="alerta alerta-aviso u-mt10">El mes aún no termina: el cierre es parcial.</div>
     <div th:if="${cierre.diasSinCuadre() > 0}" class="alerta alerta-aviso" th:text="'Hay ' + ${cierre.diasSinCuadre()} + ' días con ventas sin cuadre'"></div>
-    <div class="tabla" style="margin-top:10px"><table>
+    <div class="tabla u-mt10"><table>
         <tr><td>Ventas</td><td class="num" th:text="${@fmt.soles(cierre.ventas())}"></td></tr>
         <tr><td>Costo de lo vendido</td><td class="num" th:text="${@fmt.soles(cierre.costoVendido())}"></td></tr>
         <tr><td>Autoconsumo, mermas y desechos</td><td class="num" th:text="${@fmt.soles(cierre.perdidas())}"></td></tr>
@@ -29,9 +29,9 @@
         <input type="hidden" name="mes" th:value="${mes}">
         <div><label>Desde</label><input type="date" name="desde" th:value="${desde}"></div>
         <div><label>Hasta</label><input type="date" name="hasta" th:value="${hasta}"></div>
-        <button class="btn btn-sec" type="submit" style="grid-column:span 2">Calcular</button>
+        <button class="btn btn-sec u-span2" type="submit">Calcular</button>
     </form>
-    <div class="tabla" style="margin-top:10px"><table>
+    <div class="tabla u-mt10"><table>
         <tr><th>Producto</th><th class="num">Kilos</th><th class="num">Ventas</th><th class="num">Ganancia</th><th class="num">%</th></tr>
         <tr th:each="p : ${productos}"><td th:text="${p.producto()}"></td><td class="num" th:text="${@fmt.numero(p.kilos())}"></td>
             <td class="num" th:text="${@fmt.numero(p.ventas())}"></td>

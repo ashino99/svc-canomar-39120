@@ -26,7 +26,7 @@
     </form>
     <div class="item" th:each="e : ${eventos}">
         <div><div class="t1" th:text="${@fmt.hora(e.fechaHora())} + ' · ' + ${e.usuario()}"></div><div class="t2" th:text="${e.detalle()}"></div></div>
-        <span class="v gris" style="font-size:12px" th:text="${e.operacion()}"></span>
+        <span class="v gris u-fs12" th:text="${e.operacion()}"></span>
     </div>
     <p class="ayuda" th:if="${eventos.isEmpty()}">No hay eventos con ese filtro.</p>
     <p th:replace="~{fragments/base :: pie('P20 Respaldo y bitácora · RF49 RF50')}"></p>

@@ -8,7 +8,7 @@
     <p class="ayuda">Costo promedio = (saldo anterior + compra de hoy) ÷ kilos. Ingrese el precio de venta de hoy (RF15).</p>
     <form th:action="@{/precios}" method="post">
         <div class="tarjeta" th:each="p : ${precios}">
-            <div class="item" style="border:0;padding:0;margin:0">
+            <div class="item u-reset">
                 <div><div class="t1" th:text="${p.producto()}"></div>
                     <div class="t2" th:text="'Costo ' + (${p.costoKg() != null} ? ${@fmt.soles(p.costoKg())} : '—') + ' · anterior ' + (${p.precioAnterior() != null} ? ${@fmt.soles(p.precioAnterior())} : '—') + ' · saldo ' + ${@fmt.kg(p.kilosDisponibles())}"></div></div>
                 <span class="v" th:classappend="${p.agotado()} ? 'rojo' : (${p.precioHoy() == null} ? 'naranja' : 'verde')"
@@ -16,7 +16,7 @@
             </div>
             <input type="hidden" name="idProducto" th:value="${p.idProducto()}">
             <input name="precio" type="number" step="0.01" min="0.01" inputmode="decimal" th:value="${@fmt.plano(p.precioSugerido())}"
-                   th:data-costo="${@fmt.plano(p.costoKg())}" class="precio-dia" placeholder="Precio de hoy S/ por kg" style="margin-top:8px">
+                   th:data-costo="${@fmt.plano(p.costoKg())}" class="precio-dia u-mt8" placeholder="Precio de hoy S/ por kg">
         </div>
         <button class="btn" type="submit">Guardar precios</button>
     </form>

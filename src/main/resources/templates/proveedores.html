@@ -11,7 +11,7 @@
     <form th:action="@{/proveedores}" method="get" class="fila">
         <select name="proveedor"><option value="">Todos los proveedores</option>
             <option th:each="p : ${proveedores}" th:value="${p.id()}" th:text="${p.nombre()}" th:selected="${filtro == p.id()}"></option></select>
-        <button class="btn btn-sec" style="margin-top:0" type="submit">Filtrar</button>
+        <button class="btn btn-sec u-mt0" type="submit">Filtrar</button>
     </form>
     <div class="item" th:each="d : ${deudas}">
         <div><div class="t1" th:text="${d.proveedor()}"></div>

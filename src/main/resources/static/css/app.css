@@ -170,3 +170,21 @@ details summary { cursor: pointer; font-weight: 700; color: var(--navy); padding
     .login .alerta { color: var(--tinta); }
     .mosaico .ic { background: #1F4A6E; }
 }
+
+/* Utilidades que reemplazan los estilos en línea (style="...").
+   Así la Content-Security-Policy puede prohibir 'unsafe-inline' también en los estilos (observación OBS-06 de OWASP ZAP). */
+.u-mt0 { margin-top: 0 !important; }
+.u-mt6 { margin-top: 6px !important; }
+.u-mt8 { margin-top: 8px !important; }
+.u-mt10 { margin-top: 10px !important; }
+.u-mt14 { margin-top: 14px !important; }
+.u-mb10 { margin-bottom: 10px !important; }
+.u-pb0 { padding-bottom: 0 !important; }
+.u-reset { border: 0 !important; padding: 0 !important; margin: 0 !important; }
+.u-span2 { grid-column: span 2 !important; }
+.u-nota { font-size: 13px !important; margin-top: 30px !important; }
+.u-mayus { text-transform: uppercase !important; }
+.u-normal { font-weight: 400 !important; }
+.u-flex1 { flex: 1 !important; }
+.u-inline { display: inline-block !important; }
+.u-fs12 { font-size: 12px !important; }
