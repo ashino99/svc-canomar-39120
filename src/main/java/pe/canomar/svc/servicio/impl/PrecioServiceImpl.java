@@ -1,5 +1,7 @@
 package pe.canomar.svc.servicio.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.canomar.svc.comun.Calculos;
@@ -21,6 +23,8 @@ import java.util.Map;
 
 @Service
 public class PrecioServiceImpl implements PrecioService {
+
+    private static final Logger log = LoggerFactory.getLogger(PrecioServiceImpl.class);
 
     private final PrecioDao precioDao;
     private final LoteDao loteDao;
@@ -56,6 +60,9 @@ public class PrecioServiceImpl implements PrecioService {
                 bajoCosto.add(p.producto() + ": S/ " + Dinero.r2(precio) + " está por debajo del costo S/ " + p.costoKg());
             }
         }
+        if (!bajoCosto.isEmpty() && confirmado) {
+            log.warn("RF15 detectarPrecioBajoCosto: se confirmaron precios por debajo del costo: {}", String.join(" · ", bajoCosto));
+        }
         if (!bajoCosto.isEmpty() && !confirmado) {
             throw new ConfirmacionException(String.join(" · ", bajoCosto) + ". ¿Confirmar los precios?");
         }
@@ -67,6 +74,7 @@ public class PrecioServiceImpl implements PrecioService {
             }
         }
         auditoria.registrar(idActor, "PRECIOS_DEL_DIA", guardados + " productos");
+        log.info("RF15 guardarPrecios: precios del {} registrados para {} productos", hoy.format(Fechas.DIA), guardados);
         return guardados;
     }
 
@@ -82,6 +90,7 @@ public class PrecioServiceImpl implements PrecioService {
             }
         }
         auditoria.registrar(idActor, "PRECIOS_DEL_DIA", "Se mantienen los precios anteriores de " + n + " productos");
+        log.info("RF15 copiarPreciosAnteriores: se mantienen los precios de ayer en {} productos", n);
         return n;
     }
 
@@ -97,6 +106,7 @@ public class PrecioServiceImpl implements PrecioService {
                 .or(() -> precioDao.ultimoPrecio(idProducto, hoy))
                 .orElse(costo);
         precioDao.guardarCosto(idProducto, hoy, costo, precioDefecto);
+        log.info("RF12 calcularCostoPromedio: producto {} queda con costo promedio S/ {} por kilo", idProducto, costo);
         return costo;
     }
 }

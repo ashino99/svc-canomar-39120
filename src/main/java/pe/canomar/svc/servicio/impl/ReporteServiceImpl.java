@@ -18,6 +18,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import pe.canomar.svc.comun.Dinero;
 import pe.canomar.svc.comun.Fechas;
@@ -46,6 +48,8 @@ import java.util.List;
 /** Reportes del negocio. Excel con Apache POI (RF48) y PDF del estado de cuenta con OpenPDF (RF37). */
 @Service
 public class ReporteServiceImpl implements ReporteService {
+
+    private static final Logger log = LoggerFactory.getLogger(ReporteServiceImpl.class);
 
     private final VentaDao ventaDao;
     private final CompraDao compraDao;
@@ -78,6 +82,10 @@ public class ReporteServiceImpl implements ReporteService {
                 sinCuadre++;
             }
         }
+        if (sinCuadre > 0) {
+            log.warn("RF45 generarCierreMensual: {} tiene {} días con ventas sin cuadre de caja", mes, sinCuadre);
+        }
+        log.info("RF45 generarCierreMensual: cierre de {} generado", mes);
         return new CierreMensual(mes, ventaDao.totalVentas(desde, hasta), ventaDao.costoVendido(desde, hasta), compraDao.totalCompras(desde, hasta),
                 gastoDao.total(desde, hasta), loteDao.perdidas(desde, hasta), facturaDao.totalEmitido(desde, hasta), sinCuadre, !hasta.isBefore(hoy));
     }
@@ -87,11 +95,13 @@ public class ReporteServiceImpl implements ReporteService {
         if (desde == null || hasta == null || desde.isAfter(hasta)) {
             throw new NegocioException("Revise el rango de fechas");
         }
+        log.info("RF47 calcularGananciaProducto: del {} al {}", desde.format(Fechas.DIA), hasta.format(Fechas.DIA));
         return ventaDao.gananciaPorProducto(desde, hasta);
     }
 
     @Override
     public byte[] excelCierreMensual(YearMonth mes) {
+        log.info("RF48 exportarExcel: cierre mensual de {}", mes);
         CierreMensual c = cierreMensual(mes);
         try (Workbook wb = new XSSFWorkbook()) {
             Estilos e = new Estilos(wb);
@@ -114,23 +124,27 @@ public class ReporteServiceImpl implements ReporteService {
             hojaGananciaProducto(wb, e, gp, "Por producto");
             return bytes(wb);
         } catch (IOException ex) {
+            log.error("RF48 exportarExcel: no se pudo generar el archivo Excel", ex);
             throw new IllegalStateException("No se pudo generar el Excel", ex);
         }
     }
 
     @Override
     public byte[] excelGananciaProducto(LocalDate desde, LocalDate hasta) {
+        log.info("RF48 exportarExcel: ganancia por producto");
         List<GananciaProducto> gp = gananciaPorProducto(desde, hasta);
         try (Workbook wb = new XSSFWorkbook()) {
             hojaGananciaProducto(wb, new Estilos(wb), gp, "Ganancia por producto");
             return bytes(wb);
         } catch (IOException ex) {
+            log.error("RF48 exportarExcel: no se pudo generar el archivo Excel", ex);
             throw new IllegalStateException("No se pudo generar el Excel", ex);
         }
     }
 
     @Override
     public byte[] excelVentas(LocalDate desde, LocalDate hasta) {
+        log.info("RF48 exportarExcel: ventas del {} al {}", desde, hasta);
         if (desde == null || hasta == null || desde.isAfter(hasta)) {
             throw new NegocioException("Revise el rango de fechas");
         }
@@ -159,12 +173,14 @@ public class ReporteServiceImpl implements ReporteService {
             }
             return bytes(wb);
         } catch (IOException ex) {
+            log.error("RF48 exportarExcel: no se pudo generar el archivo Excel", ex);
             throw new IllegalStateException("No se pudo generar el Excel", ex);
         }
     }
 
     @Override
     public byte[] pdfEstadoCuenta(EstadoCuenta ec) {
+        log.info("RF37 generarPdfEstadoCuenta: estado de cuenta de {} para compartir", ec.cliente().nombreComercial());
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Document doc = new Document(PageSize.A4, 40, 40, 40, 40);
         try {
@@ -204,6 +220,7 @@ public class ReporteServiceImpl implements ReporteService {
             doc.add(new Paragraph("Saldo al " + ec.hasta().format(Fechas.DIA) + ": S/ " + ec.saldoFinal(), tit));
             doc.add(new Paragraph("Generado el " + Fechas.ahora().format(Fechas.DIA_HORA) + " con SVC-Canomar.", normal));
         } catch (Exception ex) {
+            log.error("RF37 generarPdfEstadoCuenta: no se pudo generar el PDF", ex);
             throw new IllegalStateException("No se pudo generar el PDF", ex);
         } finally {
             if (doc.isOpen()) {

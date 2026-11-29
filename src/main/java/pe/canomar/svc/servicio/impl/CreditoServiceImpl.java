@@ -108,7 +108,7 @@ public class CreditoServiceImpl implements CreditoService {
             compromisoDao.marcarCumplidos(idCliente);
         }
         auditoria.registrar(idActor, "REGISTRAR_ABONO", s.nombre() + " · S/ " + m + " · " + medio + " · saldo S/ " + nuevo);
-        log.info("Abono de S/ {} a {}; nuevo saldo S/ {}", m, s.nombre(), nuevo);
+        log.info("RF31 registrarAbono: S/ {} ({}) de {} aplicado a las ventas más antiguas; nuevo saldo S/ {}", m, medio, s.nombre(), nuevo);
         return nuevo;
     }
 
@@ -150,13 +150,17 @@ public class CreditoServiceImpl implements CreditoService {
             throw new NegocioException("El cliente no tiene deudas");
         }
         compromisoDao.insertar(idCliente, fecha, m);
+        log.info("RF35 registrarCompromiso: {} se compromete a pagar S/ {} el {}", s.nombre(), m, fecha.format(Fechas.DIA));
         auditoria.registrar(idActor, "COMPROMISO_PAGO", s.nombre() + " · S/ " + m + " para el " + fecha.format(Fechas.DIA));
     }
 
     @Override
     @Transactional
     public List<CompromisoVista> compromisos() {
-        compromisoDao.marcarIncumplidos(Fechas.hoy());
+        int incumplidos = compromisoDao.marcarIncumplidos(Fechas.hoy());
+        if (incumplidos > 0) {
+            log.warn("RF35 verificarCompromisos: {} compromisos de pago vencieron sin cumplirse", incumplidos);
+        }
         return compromisoDao.listarVigentes();
     }
 
@@ -186,6 +190,8 @@ public class CreditoServiceImpl implements CreditoService {
             saldo = saldo.add(Dinero.nz(m.cargo())).subtract(Dinero.nz(m.abono()));
             conSaldo.add(new Movimiento(m.fecha(), m.descripcion(), m.cargo(), m.abono(), Dinero.r2(saldo)));
         }
+        log.info("RF36 generarEstadoCuenta: {} del {} al {} con {} movimientos, saldo S/ {}", c.nombreComercial(),
+                desde.format(Fechas.DIA), hasta.format(Fechas.DIA), conSaldo.size(), Dinero.r2(saldo));
         return new EstadoCuenta(c, desde, hasta, inicial, conSaldo, Dinero.r2(saldo));
     }
 

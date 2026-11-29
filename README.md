@@ -52,6 +52,12 @@ Pruebas: `mvn test`, o clic derecho en `src/test/java` › *Run 'All Tests'*.
 3. Registre una venta: queda guardada en el navegador.
 4. Vuelva a *Online*: se sincroniza sola y el indicador superior pasa a "Enviado".
 
+## Monitoreo (logs)
+
+Cada operación importante deja una línea en `logs/svc-canomar.log` con fecha y hora, nivel (INFO, WARNING, ERROR o CRITICAL), usuario, pantalla de origen y módulo. Los datos sensibles se enmascaran.
+Las alertas (WARNING en adelante) también quedan en `logs/svc-canomar-alertas.log`. En Railway se ven en **Deploy Logs**.
+Detalle y catálogo por RF: [docs/MONITOREO.md](docs/MONITOREO.md).
+
 ## Estructura (MVC + DAO)
 
 ```
