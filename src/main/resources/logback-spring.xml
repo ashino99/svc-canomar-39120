@@ -1,33 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Logback: registro de eventos en consola y en archivo diario (logs/svc-canomar.log) -->
+<!--
+  Monitoreo de SVC-Canomar con SLF4J + Logback (ver docs/MONITOREO.md).
+  Cada línea tiene: fecha y hora, nivel (INFO, WARNING, ERROR, CRITICAL), usuario, origen de la petición,
+  módulo (clase) y el mensaje con los datos sensibles enmascarados.
+  Ejemplo:
+  2026-12-01 09:15:42.318 INFO     [2:vendedor] [POST /vender] p.c.s.servicio.impl.VentaServiceImpl - RF17 registrarVenta: venta 0123 S/ 59.20 (CONTADO · EFECTIVO)
+-->
 <configuration>
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
-    <property name="LOG_DIR" value="logs"/>
+    <conversionRule conversionWord="nivel" converterClass="pe.canomar.svc.comun.log.NivelConverter"/>
+    <conversionRule conversionWord="msgSeguro" converterClass="pe.canomar.svc.comun.log.MascaraConverter"/>
 
+    <property name="LOG_DIR" value="${LOG_DIR:-logs}"/>
+    <property name="PATRON"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-8nivel [%X{usuario:-sistema}] [%X{origen:--}] %logger{40} - %msgSeguro%n"/>
+
+    <!-- Consola: es lo que muestra el panel de logs de Railway en producción -->
     <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{HH:mm:ss} %-5level [%thread] %logger{30} - %msg%n</pattern>
+            <pattern>${PATRON}</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
 
+    <!-- Archivo diario con todos los eventos, se guardan 30 días -->
     <appender name="ARCHIVO" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${LOG_DIR}/svc-canomar.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
             <fileNamePattern>${LOG_DIR}/svc-canomar.%d{yyyy-MM-dd}.log</fileNamePattern>
             <maxHistory>30</maxHistory>
+            <totalSizeCap>200MB</totalSizeCap>
         </rollingPolicy>
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level %logger{40} - %msg%n</pattern>
+            <pattern>${PATRON}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Archivo solo con WARNING, ERROR y CRITICAL: es el que se revisa primero cuando algo falla -->
+    <appender name="ALERTAS" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>WARN</level>
+        </filter>
+        <file>${LOG_DIR}/svc-canomar-alertas.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/svc-canomar-alertas.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>90</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${PATRON}</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
 
     <logger name="pe.canomar.svc" level="INFO"/>
+    <!-- La bitácora de auditoría (RF50) ya se guarda en la base de datos; en el log solo en modo DEBUG -->
+    <logger name="BITACORA" level="INFO"/>
     <logger name="org.springframework.security" level="WARN"/>
 
     <root level="INFO">
         <appender-ref ref="CONSOLA"/>
         <appender-ref ref="ARCHIVO"/>
+        <appender-ref ref="ALERTAS"/>
     </root>
 </configuration>
