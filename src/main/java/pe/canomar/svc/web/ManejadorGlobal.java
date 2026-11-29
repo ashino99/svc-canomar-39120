@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.support.RequestContextUtils;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.comun.ConfirmacionException;
 import pe.canomar.svc.comun.NegocioException;
 import pe.canomar.svc.seguridad.UsuarioSesion;
@@ -40,13 +41,14 @@ public class ManejadorGlobal {
 
     @ExceptionHandler(NegocioException.class)
     public String negocio(NegocioException e, HttpServletRequest req) {
+        log.warn("validarReglaNegocio: operación rechazada: {}", Registro.texto(e.getMessage()));
         RequestContextUtils.getOutputFlashMap(req).put("error", e.getMessage());
         return "redirect:" + volver(req);
     }
 
     @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class, NumberFormatException.class})
     public String datosInvalidos(Exception e, HttpServletRequest req) {
-        log.debug("Datos inválidos: {}", e.getMessage());
+        log.warn("validarDatos: formulario con un campo vacío o mal escrito ({})", e.getClass().getSimpleName());
         RequestContextUtils.getOutputFlashMap(req).put("error", "Revise los datos ingresados: hay un campo vacío o con formato incorrecto");
         return "redirect:" + volver(req);
     }

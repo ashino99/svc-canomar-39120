@@ -3,6 +3,7 @@ package pe.canomar.svc.servicio.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import pe.canomar.svc.comun.log.Registro;
 import pe.canomar.svc.dao.AuditoriaDao;
 import pe.canomar.svc.modelo.AuditoriaVista;
 import pe.canomar.svc.servicio.AuditoriaService;
@@ -23,7 +24,7 @@ public class AuditoriaServiceImpl implements AuditoriaService {
     @Override
     public void registrar(Integer idUsuario, String operacion, String detalle) {
         dao.registrar(idUsuario, operacion, detalle);
-        log.info("[{}] usuario={} {}", operacion, idUsuario, detalle);
+        log.debug("[{}] usuario={} {}", Registro.texto(operacion), idUsuario, Registro.texto(detalle));
     }
 
     @Override
@@ -31,6 +32,7 @@ public class AuditoriaServiceImpl implements AuditoriaService {
         if (desde.isAfter(hasta)) {
             throw new pe.canomar.svc.comun.NegocioException("La fecha inicial no puede ser mayor que la final");
         }
+        log.info("RF50 consultarBitacora: del {} al {}{}", Registro.texto(desde), Registro.texto(hasta), operacion != null ? " · operación " + Registro.texto(operacion) : "");
         return dao.buscar(idUsuario, operacion, desde, hasta);
     }
 
